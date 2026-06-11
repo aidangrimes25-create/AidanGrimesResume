@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aidan Grimes — Economics & Revenue Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#FFFFFF;
+    --ground:#F5F8FB;     /* near-white, cool */
+    --navy:#0B2545;       /* dark blue — primary */
+    --steel:#2E78C2;      /* steel blue — accent */
+    --ice:#DCE8F4;        /* light tint of steel for subtle fills */
+    --slate:#5B6B7F;      /* neutral text gray */
+    --line:#D9E2EC;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ground);
+    color:var(--navy);
+    font-family:'Source Serif 4', Georgia, serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--steel);color:#fff}
+  .mono{font-family:'IBM Plex Mono', monospace}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 32px;
+    background:rgba(245,248,251,.9);
+    backdrop-filter:blur(10px);
+    border-bottom:3px solid var(--navy);
+  }
+  .nav-name{font-family:'Archivo';font-weight:900;letter-spacing:.02em;font-size:15px;text-transform:uppercase}
+  .nav-name b{color:var(--steel)}
+  .nav-links{display:flex;gap:8px;flex-wrap:wrap}
+  .nav-links a{
+    font-family:'IBM Plex Mono';font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--navy);text-decoration:none;padding:5px 12px;border-radius:99px;
+    border:1.5px solid transparent;transition:all .15s;
+  }
+  .nav-links a:hover{background:var(--ice);border-color:var(--steel);color:var(--steel)}
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible{outline:3px solid var(--steel);outline-offset:3px;border-radius:4px}
+
+  main{max-width:1080px;margin:0 auto;padding:0 32px}
+
+  /* ---------- HERO ---------- */
+  header.hero{padding:76px 0 20px;position:relative}
+  .hero-blobs{position:absolute;inset:0;pointer-events:none;z-index:-1}
+  .blob{position:absolute;border-radius:50%;filter:blur(70px)}
+  .b1{width:360px;height:360px;background:var(--steel);opacity:.16;top:-90px;right:-40px}
+  .b2{width:260px;height:260px;background:var(--navy);opacity:.08;top:170px;right:260px}
+  .eyebrow{display:inline-flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .eyebrow span{
+    font-family:'IBM Plex Mono';font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    padding:5px 13px;border-radius:99px;font-weight:500;
+    background:var(--white);color:var(--steel);border:1.5px solid var(--steel);
+  }
+  .eyebrow span:nth-child(1){background:var(--navy);color:#fff;border-color:var(--navy)}
+  h1{
+    font-family:'Archivo';font-weight:900;
+    font-size:clamp(46px,8.5vw,92px);
+    line-height:.93;letter-spacing:-.025em;text-transform:uppercase;
+  }
+  h1 .grad{
+    background:linear-gradient(92deg,var(--navy) 0%,var(--steel) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{max-width:580px;margin-top:24px;font-size:19px;color:var(--slate)}
+  .hero-sub strong{color:var(--navy);font-weight:600}
+
+  /* ---------- TRAJECTORY CHART ---------- */
+  .chart-block{margin:52px 0 12px}
+  .chart-head{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+    border-top:3px solid var(--navy);padding-top:10px;margin-bottom:6px;
+    font-family:'IBM Plex Mono';font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate);
+  }
+  svg.traj{width:100%;height:auto;display:block;overflow:visible}
+  .gridline{stroke:var(--line);stroke-width:1.5}
+  .axis-label{font-family:'IBM Plex Mono';font-size:11px;fill:var(--slate)}
+  .traj-path{
+    fill:none;stroke:url(#lineGrad);stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:1400;stroke-dashoffset:1400;
+    animation:draw 1.6s ease-out .3s forwards;
+  }
+  .traj-proj{
+    fill:none;stroke:var(--steel);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round;
+    opacity:0;animation:fadein .6s ease-out 1.7s forwards;
+  }
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fadein{to{opacity:1}}
+  .node{cursor:pointer}
+  .node circle.dot{fill:#fff;stroke-width:4;transition:all .15s}
+  .node circle.halo{opacity:0;transition:opacity .2s}
+  .node:hover circle.halo, .node.active circle.halo{opacity:.16}
+  .node.active circle.dot{r:9}
+  .node text{
+    font-family:'IBM Plex Mono';font-size:11px;fill:var(--slate);font-weight:500;
+    transition:fill .15s;pointer-events:none;
+  }
+  .node:hover text, .node.active text{fill:var(--navy)}
+
+  .chart-card{
+    border:2.5px solid var(--navy);background:var(--white);border-radius:12px;
+    padding:24px 28px;margin-top:20px;min-height:124px;
+    display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;
+    box-shadow:6px 6px 0 var(--cc, var(--steel));
+    transition:box-shadow .25s;
+  }
+  .chart-card .cc-when{
+    font-family:'IBM Plex Mono';font-size:12px;letter-spacing:.08em;white-space:nowrap;
+    padding:5px 12px;border-radius:99px;color:#fff;background:var(--cc,var(--steel));
+    transition:background .25s;
+  }
+  .chart-card .cc-body{flex:1;min-width:240px}
+  .chart-card h3{font-family:'Archivo';font-weight:800;font-size:19px;margin-bottom:5px}
+  .chart-card p{color:var(--slate);font-size:15.5px}
+  .chart-hint{font-family:'IBM Plex Mono';font-size:11px;color:var(--slate);margin-top:10px;letter-spacing:.06em}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:68px 0 8px}
+  .sec-head{
+    display:flex;align-items:center;gap:14px;
+    border-top:3px solid var(--navy);padding-top:14px;margin-bottom:32px;
+  }
+  .sec-chip{width:14px;height:14px;border-radius:4px;transform:rotate(45deg);flex:none;background:var(--steel)}
+  .sec-head h2{font-family:'Archivo';font-weight:900;font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+  .sec-head .count{font-family:'IBM Plex Mono';font-size:12px;color:var(--slate);margin-left:auto}
+
+  /* ---------- EXPERIENCE ledger ---------- */
+  .ledger{display:flex;flex-direction:column;gap:16px}
+  .row{
+    border:2.5px solid var(--navy);border-radius:12px;background:var(--white);
+    overflow:hidden;transition:box-shadow .2s, transform .2s;
+  }
+  .row:hover{transform:translateY(-2px)}
+  .row[data-c="steel"]{box-shadow:5px 5px 0 var(--steel)}
+  .row[data-c="navy"]{box-shadow:5px 5px 0 var(--navy)}
+  .row-btn{
+    width:100%;background:none;border:none;cursor:pointer;text-align:left;
+    display:grid;grid-template-columns:155px 1fr auto;gap:18px;align-items:center;
+    padding:20px 22px;font-family:inherit;color:inherit;
+  }
+  .row-when{
+    font-family:'IBM Plex Mono';font-size:11.5px;letter-spacing:.04em;
+    padding:5px 10px;border-radius:99px;text-align:center;font-weight:500;
+  }
+  .row[data-c="steel"] .row-when{background:var(--ice);color:#1D5EA0}
+  .row[data-c="navy"]  .row-when{background:var(--navy);color:#fff}
+  .row-title{font-family:'Archivo';font-weight:800;font-size:17.5px}
+  .row-title span{font-family:'Source Serif 4';font-weight:400;font-style:italic;color:var(--slate);font-size:16px}
+  .row-toggle{
+    font-family:'IBM Plex Mono';font-size:22px;line-height:1;font-weight:500;
+    width:36px;height:36px;border-radius:50%;border:2px solid var(--steel);color:var(--steel);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .25s, background .2s, color .2s;flex:none;
+  }
+  .row.open .row-toggle{transform:rotate(45deg);background:var(--steel);color:#fff}
+  .row-detail{max-height:0;overflow:hidden;transition:max-height .35s ease}
+  .row.open .row-detail{max-height:460px}
+  .row-detail-inner{padding:0 22px 24px 195px}
+  .row-loc{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);margin-bottom:12px}
+  .row-detail-inner ul{list-style:none}
+  .row-detail-inner li{position:relative;padding-left:24px;margin-bottom:10px;color:var(--slate);font-size:15.5px}
+  .row-detail-inner li::before{content:"▸";position:absolute;left:0;color:var(--steel)}
+
+  /* ---------- EDUCATION ---------- */
+  .edu-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:24px}
+  .edu-main{
+    border:2.5px solid var(--navy);border-radius:12px;background:var(--white);
+    padding:30px 32px;box-shadow:6px 6px 0 var(--steel);
+  }
+  .edu-main h3{font-family:'Archivo';font-weight:900;font-size:26px;line-height:1.1;margin-bottom:8px}
+  .edu-main h3 b{color:var(--steel)}
+  .edu-main .edu-deg{font-style:italic;color:var(--slate);margin-bottom:10px}
+  .edu-main .edu-meta{font-family:'IBM Plex Mono';font-size:11.5px;color:var(--slate);letter-spacing:.06em;margin-top:18px;line-height:2}
+  .stat-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stat{
+    border:2.5px solid var(--navy);border-radius:12px;background:var(--white);
+    padding:16px 18px;position:relative;transition:transform .15s;
+  }
+  .stat:hover{transform:translateY(-3px)}
+  .stat:nth-child(odd){box-shadow:4px 4px 0 var(--steel)}
+  .stat:nth-child(even){box-shadow:4px 4px 0 var(--navy)}
+  .stat .k{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate);display:block;margin-bottom:4px}
+  .stat .v{font-family:'Archivo';font-weight:900;font-size:24px;line-height:1.1}
+  .stat .v em{font-style:normal;color:var(--steel)}
+
+  /* ---------- SKILLS flip cards ---------- */
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .flip{perspective:1000px;cursor:pointer;height:170px}
+  .flip-inner{
+    position:relative;width:100%;height:100%;
+    transition:transform .55s cubic-bezier(.2,.7,.3,1);
+    transform-style:preserve-3d;
+  }
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;
+    border:2.5px solid var(--navy);
+  }
+  .face.front h4{font-family:'Archivo';font-weight:900;font-size:17px;letter-spacing:.02em;text-transform:uppercase;line-height:1.15}
+  .face.front .tap{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  .face.back{transform:rotateY(180deg);background:var(--white);justify-content:center}
+  .face.back p{font-size:14px;color:var(--navy);line-height:1.5}
+  .f-navy  .front{background:linear-gradient(135deg,#0B2545,#1B3A66);color:#fff}
+  .f-steel .front{background:linear-gradient(135deg,#2E78C2,#5396D6);color:#fff}
+  .f-white .front{background:var(--white);color:var(--navy)}
+  .f-white .front .tap{color:var(--steel);opacity:1}
+  .f-navy  .back{border-color:var(--navy)}
+  .f-steel .back{border-color:var(--steel)}
+  .f-white .back{border-color:var(--navy);background:var(--navy)}
+  .f-white .back p{color:#fff}
+
+  /* ---------- CONTACT ---------- */
+  .contact{
+    margin:76px 0 0;border:2.5px solid var(--navy);border-radius:16px;
+    background:linear-gradient(120deg,#0B2545 0%,#13335C 60%,#1B3A66 100%);
+    color:#fff;padding:48px 44px;
+    display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;align-items:flex-end;
+    box-shadow:8px 8px 0 var(--steel);
+  }
+  .contact h2{font-family:'Archivo';font-weight:900;font-size:clamp(32px,5vw,52px);text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  .contact h2 .grad{
+    background:linear-gradient(92deg,#7FB4E6,#FFFFFF);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .contact-links{display:flex;flex-direction:column;gap:11px;font-family:'IBM Plex Mono';font-size:13px}
+  .contact-links a{color:#fff;text-decoration:none;border-bottom:1.5px solid rgba(255,255,255,.3);padding-bottom:2px;transition:all .15s;width:fit-content}
+  .contact-links a:hover{color:#7FB4E6;border-color:#7FB4E6}
+  .contact-links .label{color:rgba(255,255,255,.55);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
+  .contact-links .plain{color:rgba(255,255,255,.8)}
+
+  footer{
+    font-family:'IBM Plex Mono';font-size:11px;color:var(--slate);
+    padding:28px 0 36px;letter-spacing:.06em;display:flex;gap:8px;align-items:center;
+  }
+  footer .dotrow{display:inline-flex;gap:5px}
+  footer .dotrow i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+    .traj-path{stroke-dashoffset:0}
+    .traj-proj{opacity:1}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+
+  @media (max-width:680px){
+    nav{padding:12px 16px;flex-wrap:wrap;gap:8px}
+    main{padding:0 18px}
+    .row-btn{grid-template-columns:1fr auto;gap:12px;padding:18px}
+    .row-when{grid-column:1 / -1;order:-1;width:fit-content}
+    .row-detail-inner{padding:0 18px 22px 18px}
+    .edu-grid{grid-template-columns:1fr}
+    .contact{padding:34px 26px}
+    .b1,.b2{display:none}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-name">A<b>.</b>Grimes</div>
+  <div class="nav-links">
+    <a href="#experience">Experience</a>
+    <a href="#education">Education</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="hero-blobs"><div class="blob b1"></div><div class="blob b2"></div></div>
+    <div class="eyebrow">
+      <span>Economics</span><span>International Business</span><span>Revenue Strategy</span>
+    </div>
+    <h1>Aidan<br><span class="grad">Grimes</span></h1>
+    <p class="hero-sub">Economics student at the <strong>University of Tennessee, Knoxville</strong> turning large, messy datasets into pricing, promotion, and growth decisions — across two summers at <strong>Monster Energy</strong> — Revenue Growth Management in 2025, Business Intelligence in 2026.</p>
+  </header>
+
+  <!-- Trajectory chart -->
+  <div class="chart-block reveal">
+    <div class="chart-head">
+      <span>Fig. 1 — Career trajectory, 2023–2027</span>
+      <span>Atlanta · Knoxville · Remote</span>
+    </div>
+    <svg class="traj" viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline of Aidan's roles from 2023 to expected graduation in 2027">
+      <defs>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#5396D6"/>
+          <stop offset="100%" stop-color="#0B2545"/>
+        </linearGradient>
+      </defs>
+      <line class="gridline" x1="40" y1="250" x2="980" y2="250"/>
+      <line class="gridline" x1="40" y1="180" x2="980" y2="180"/>
+      <line class="gridline" x1="40" y1="110" x2="980" y2="110"/>
+      <line class="gridline" x1="40" y1="40"  x2="980" y2="40"/>
+      <text class="axis-label" x="60"  y="272">2023</text>
+      <text class="axis-label" x="280" y="272">2024</text>
+      <text class="axis-label" x="500" y="272">2025</text>
+      <text class="axis-label" x="720" y="272">2026</text>
+      <text class="axis-label" x="930" y="272">2027</text>
+
+      <path class="traj-path" d="M 110 225 L 330 185 L 520 120 L 760 80"/>
+      <path class="traj-proj" d="M 760 80 L 945 38"/>
+
+      <g class="node" data-i="0" tabindex="0" role="button" aria-label="University of Tennessee Knoxville enrollment">
+        <circle class="halo" cx="110" cy="225" r="18" fill="#2E78C2"/>
+        <circle class="dot" cx="110" cy="225" r="7" stroke="#2E78C2"/>
+        <text x="110" y="200" text-anchor="middle">UTK</text>
+      </g>
+      <g class="node" data-i="1" tabindex="0" role="button" aria-label="Lascala Law Firm internship">
+        <circle class="halo" cx="330" cy="185" r="18" fill="#2E78C2"/>
+        <circle class="dot" cx="330" cy="185" r="7" stroke="#2E78C2"/>
+        <text x="330" y="160" text-anchor="middle">LAW FIRM</text>
+      </g>
+      <g class="node" data-i="2" tabindex="0" role="button" aria-label="Monster Energy Revenue Growth Management internship, summer 2025">
+        <circle class="halo" cx="520" cy="120" r="18" fill="#0B2545"/>
+        <circle class="dot" cx="520" cy="120" r="7" stroke="#0B2545"/>
+        <text x="520" y="95" text-anchor="middle">MONSTER RGM</text>
+      </g>
+      <g class="node" data-i="3" tabindex="0" role="button" aria-label="Monster Energy Business Intelligence Analyst internship, summer 2026">
+        <circle class="halo" cx="760" cy="80" r="18" fill="#2E78C2"/>
+        <circle class="dot" cx="760" cy="80" r="7" stroke="#2E78C2"/>
+        <text x="760" y="55" text-anchor="middle">MONSTER BI</text>
+      </g>
+      <g class="node" data-i="4" tabindex="0" role="button" aria-label="Expected graduation May 2027">
+        <circle class="halo" cx="945" cy="38" r="18" fill="#0B2545"/>
+        <circle class="dot" cx="945" cy="38" r="7" stroke="#0B2545"/>
+        <text x="935" y="16" text-anchor="middle">B.S. '27</text>
+      </g>
+    </svg>
+    <div class="chart-card" id="chartCard">
+      <span class="cc-when" id="ccWhen"></span>
+      <div class="cc-body">
+        <h3 id="ccTitle"></h3>
+        <p id="ccText"></p>
+      </div>
+    </div>
+    <p class="chart-hint">▸ Click or tab through the points to explore each stop.</p>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-head reveal">
+      <span class="sec-chip"></span>
+      <h2>Professional Experience</h2>
+      <span class="count">04 roles · click to expand</span>
+    </div>
+    <div class="ledger reveal">
+
+      <div class="row open" data-c="navy">
+        <button class="row-btn" aria-expanded="true">
+          <span class="row-when">May – Aug 2026</span>
+          <span class="row-title">Monster Energy Company <span>· Business Intelligence Analyst Intern</span></span>
+          <span class="row-toggle">+</span>
+        </button>
+        <div class="row-detail"><div class="row-detail-inner">
+          <p class="row-loc">Atlanta, GA</p>
+          <ul>
+            <li>Created dynamic Excel and Power BI models to evaluate pricing trends, ROI, and promotional effectiveness.</li>
+            <li>Streamlined the team's analytical and reporting processes, turning raw channel data into dashboards used for planning decisions.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="row" data-c="steel">
+        <button class="row-btn" aria-expanded="false">
+          <span class="row-when">May – Aug 2025</span>
+          <span class="row-title">Monster Energy Company <span>· Revenue Growth Management Intern</span></span>
+          <span class="row-toggle">+</span>
+        </button>
+        <div class="row-detail"><div class="row-detail-inner">
+          <p class="row-loc">Atlanta, GA</p>
+          <ul>
+            <li>Supported annual revenue growth planning across channels, packages, and brands by compiling, cleaning, and analyzing large datasets.</li>
+            <li>Delivered actionable insights to the RGM and Strategy teams by assessing volume projections and trade spend efficiency across key markets.</li>
+            <li>Developed customer segmentation tools to prioritize high-growth opportunities and sharpen targeting and strategy alignment.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="row" data-c="steel">
+        <button class="row-btn" aria-expanded="false">
+          <span class="row-when">May 2026 – Present</span>
+          <span class="row-title">Handshake AI <span>· AI Systems Analyst</span></span>
+          <span class="row-toggle">+</span>
+        </button>
+        <div class="row-detail"><div class="row-detail-inner">
+          <p class="row-loc">Remote</p>
+          <ul>
+            <li>Review and rate AI-generated images and audio across quality dimensions — visual accuracy, instruction following, natural appearance — to support model improvement.</li>
+            <li>Compare paired AI outputs and provide structured preference feedback that directly shapes how the model learns over time.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="row" data-c="steel">
+        <button class="row-btn" aria-expanded="false">
+          <span class="row-when">Jul – Aug 2024</span>
+          <span class="row-title">The Lascala Law Firm <span>· Summer Intern</span></span>
+          <span class="row-toggle">+</span>
+        </button>
+        <div class="row-detail"><div class="row-detail-inner">
+          <p class="row-loc">Atlanta, GA</p>
+          <ul>
+            <li>Digitized 1,000+ legal files into the firm's online database, cutting document retrieval time by 30%.</li>
+            <li>Ensured accuracy and confidentiality of sensitive legal documents through the digital transition, supporting data security and client privacy.</li>
+            <li>Optimized the firm's file organization system, contributing to a 15% gain in operational efficiency.</li>
+          </ul>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="sec-head reveal">
+      <span class="sec-chip"></span>
+      <h2>Education</h2>
+      <span class="count">Haslam College of Business</span>
+    </div>
+    <div class="edu-grid reveal">
+      <div class="edu-main">
+        <h3>The University of Tennessee, <b>Knoxville</b></h3>
+        <p class="edu-deg">Bachelor of Science in Business Administration</p>
+        <p>Major in Economics with a concentration in International Business — studying how markets price, trade, and grow, and applying it directly to revenue strategy work.</p>
+        <p class="edu-meta">KNOXVILLE, TN · EXPECTED MAY 2027</p>
+      </div>
+      <div class="stat-list">
+        <div class="stat"><span class="k">Cumulative GPA</span><span class="v">3.70<em>/4.0</em></span></div>
+        <div class="stat"><span class="k">Dean's List</span><span class="v">5<em>×</em></span></div>
+        <div class="stat"><span class="k">Major</span><span class="v" style="font-size:16px">Economics</span></div>
+        <div class="stat"><span class="k">Concentration</span><span class="v" style="font-size:16px">Int'l Business</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="sec-head reveal">
+      <span class="sec-chip"></span>
+      <h2>What I Work With</h2>
+      <span class="count">06 · click to flip</span>
+    </div>
+    <div class="skill-grid reveal">
+      <div class="flip f-navy" tabindex="0" role="button" aria-label="Excel modeling — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>Excel Modeling</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Dynamic pricing, ROI, and promotional-effectiveness models built for real planning cycles at Monster Energy.</p></div>
+        </div>
+      </div>
+      <div class="flip f-steel" tabindex="0" role="button" aria-label="Power BI — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>Power BI</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Dashboards and reporting that turn raw channel data into decisions teams actually act on.</p></div>
+        </div>
+      </div>
+      <div class="flip f-white" tabindex="0" role="button" aria-label="Data analysis — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>Data Analysis</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Compiling, cleaning, and analyzing large datasets across channels, packages, and brands.</p></div>
+        </div>
+      </div>
+      <div class="flip f-steel" tabindex="0" role="button" aria-label="Revenue strategy — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>Revenue Strategy</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Volume projections, trade-spend efficiency, and customer segmentation for growth planning.</p></div>
+        </div>
+      </div>
+      <div class="flip f-white" tabindex="0" role="button" aria-label="AI evaluation — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>AI Evaluation</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Structured quality review and preference feedback on AI-generated images and audio at Handshake AI.</p></div>
+        </div>
+      </div>
+      <div class="flip f-navy" tabindex="0" role="button" aria-label="Document systems — click to flip">
+        <div class="flip-inner">
+          <div class="face front"><h4>Document Systems</h4><span class="tap">Tap to flip ↻</span></div>
+          <div class="face back"><p>Digitization and organization at scale — 1,000+ files migrated, retrieval time cut 30%.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" style="padding-bottom:0">
+    <div class="contact reveal">
+      <h2>Let's talk<br><span class="grad">growth.</span></h2>
+      <div class="contact-links">
+        <span class="label">Reach me at</span>
+        <a href="mailto:aidangrimes25@gmail.com">aidangrimes25@gmail.com</a>
+        <a href="tel:+14045456026">(404) 545-6026</a>
+        <a href="https://www.linkedin.com/in/aidangrimes" target="_blank" rel="noopener">linkedin.com/in/aidangrimes</a>
+        <span class="label" style="margin-top:6px">Based in</span>
+        <span class="plain">Marietta, Georgia · Knoxville, Tennessee</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="dotrow">
+      <i style="background:var(--steel)"></i><i style="background:var(--navy)"></i><i style="background:#fff;border:1.5px solid var(--line)"></i>
+    </span>
+    © 2026 AIDAN GRIMES · FIG. 1 STILL TRENDING UP
+  </footer>
+</main>
+
+<script>
+  // ---- trajectory chart data ----
+  var stops = [
+    {when:"Fall 2023 →", color:"#2E78C2", title:"University of Tennessee, Knoxville — B.S. Business Administration", text:"Economics major, International Business concentration at the Haslam College of Business. 3.70 GPA, Dean's List five semesters."},
+    {when:"Jul – Aug 2024", color:"#2E78C2", title:"The Lascala Law Firm — Summer Intern", text:"Digitized 1,000+ legal files, cutting retrieval time 30% and driving a 15% operational efficiency gain."},
+    {when:"May – Aug 2025", color:"#0B2545", title:"Monster Energy — Revenue Growth Management Intern", text:"Revenue growth planning across channels, packages, and brands; volume projections, trade-spend insights, and customer segmentation for the RGM and Strategy teams in Atlanta."},
+    {when:"Summer 2026", color:"#2E78C2", title:"Monster Energy — Business Intelligence Analyst Intern", text:"Back at Monster: dynamic Excel and Power BI models evaluating pricing trends, ROI, and promotional effectiveness, turning raw channel data into dashboards for planning decisions."},
+    {when:"May 2027", color:"#0B2545", title:"Graduation — and what's next", text:"On track to finish at UT Knoxville. Looking ahead to full-time roles in revenue strategy, analytics, and international business."}
+  ];
+
+  var nodes = document.querySelectorAll('.node');
+  var card = document.getElementById('chartCard');
+  var ccWhen = document.getElementById('ccWhen');
+  var ccTitle = document.getElementById('ccTitle');
+  var ccText = document.getElementById('ccText');
+
+  function select(i){
+    nodes.forEach(function(n){ n.classList.toggle('active', +n.dataset.i === i); });
+    var s = stops[i];
+    card.style.setProperty('--cc', s.color);
+    ccWhen.textContent = s.when;
+    ccTitle.textContent = s.title;
+    ccText.textContent = s.text;
+  }
+  nodes.forEach(function(n){
+    n.addEventListener('click', function(){ select(+n.dataset.i); });
+    n.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); select(+n.dataset.i); }
+    });
+  });
+  select(3); // start on the current Monster BI internship
+
+  // ---- ledger accordions ----
+  document.querySelectorAll('.row-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var row = btn.parentElement;
+      var open = row.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+
+  // ---- skill flip cards ----
+  document.querySelectorAll('.flip').forEach(function(f){
+    f.addEventListener('click', function(){ f.classList.toggle('flipped'); });
+    f.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); f.classList.toggle('flipped'); }
+    });
+  });
+
+  // ---- scroll reveal ----
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+</script>
+</body>
+</html>
